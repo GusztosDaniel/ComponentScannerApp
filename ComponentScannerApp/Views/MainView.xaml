@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:ComponentScannerApp.ViewModels"
+             x:Class="ComponentScannerApp.Views.MainView"
+             x:DataType="viewmodels:MainPageViewModel"
+             BackgroundColor="#F5F5F5">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+            <Frame BorderColor="#CCCCCC"
+                   CornerRadius="10"
+                   Padding="0"
+                   HasShadow="True"
+                   BackgroundColor="White">
+                <Grid>
+                    <Image x:Name="CapturedImage" 
+                           Source="{Binding CapturedImageSource}"
+                           HeightRequest="250"
+                           Aspect="AspectFit" />
+                    <!-- ovelray the selector as a grid -->
+                    <Grid x:Name="CropSelector"
+                          IsVisible="{Binding IsCropSelectorVisible}"
+                          WidthRequest="{Binding SelectorWidth}"
+                          HeightRequest="{Binding SelectorHeight}"
+                          Margin="{Binding SelectorMargin}"
+                          HorizontalOptions="Start"
+                          VerticalOptions="Start"
+                          BackgroundColor= "#40FF0000">
+                        <Grid.GestureRecognizers>
+                            <PanGestureRecognizer PanUpdated="OnCropSelectorUpdated" />
+                        </Grid.GestureRecognizers>
+                        <BoxView x:Name="ResizeHandle"  
+                                 BackgroundColor="#FF4444"
+                                 WidthRequest="24"
+                                 HeightRequest="24"
+                                 HorizontalOptions="End"
+                                 VerticalOptions="End"
+                                 Margin="0"
+                                 IsVisible="True">
+                            <BoxView.GestureRecognizers>
+                                <PanGestureRecognizer PanUpdated="OnResizeUpdated" />
+                            </BoxView.GestureRecognizers>
+                        </BoxView>
+                    </Grid>
+                </Grid>
+            </Frame>
+
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                <Button Grid.Column="0"
+                        Text="Fotó készítése"
+                        Command="{Binding TakePhotoCommand}"
+                        BackgroundColor="#4CAF50"
+                        TextColor="White"
+                        FontSize="15"
+                        FontAttributes="Bold"
+                        CornerRadius="8"
+                        HeightRequest="50" />
+                <Button Grid.Column="1"
+                        Text="Fotó kiválasztása"
+                        Command="{Binding PickPhotoCommand}"
+                        BackgroundColor="#2196F3"
+                        TextColor="White"
+                        FontSize="15"
+                        FontAttributes="Bold"
+                        CornerRadius="8"
+                        HeightRequest="50" />
+                <Button Grid.Column="2"
+                        Text="Kép vágása"
+                        Clicked="OnCropImageClicked"
+                        BackgroundColor="#FF9800"
+                        TextColor="White"
+                        FontSize="15"
+                        FontAttributes="Bold"
+                        CornerRadius="8"
+                        HeightRequest="50" />
+            </Grid>
+
+            <Button Text="Alkatrész elemzése"
+                    Command="{Binding AnalyzeImageCommand}"
+                    IsEnabled="{Binding IsAnalyzing, Converter={StaticResource InverseBoolConverter}}"
+                    BackgroundColor="#9C27B0"
+                    TextColor="White"
+                    FontSize="18"
+                    FontAttributes="Bold"
+                    CornerRadius="10"
+                    HeightRequest="55">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button"
+                                 Binding="{Binding IsAnalyzing}"
+                                 Value="True">
+                        <Setter Property="BackgroundColor" Value="#CCCCCC" />
+                        <Setter Property="Text" Value="Elemzés folyamatban..." />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+            
+            <!-- Component Analyzer part -->
+            <Frame BorderColor="#9C27B0"
+                   CornerRadius="10"
+                   Padding="15"
+                   HasShadow="True"
+                   BackgroundColor="White"
+                   IsVisible="{Binding ComponentResultText, Converter={StaticResource StringToBoolConverter}}">
+                <StackLayout Spacing="8">
+                    <Label Text="Alkatrész azonosítás"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="#9C27B0"
+                           HorizontalOptions="Start" />
+                    <BoxView HeightRequest="2"
+                             BackgroundColor="#E1BEE7"
+                             HorizontalOptions="FillAndExpand" />
+                    <Label Text="{Binding ComponentResultText}"
+                           FontSize="16"
+                           LineBreakMode="WordWrap"
+                           TextColor="#333333" />
+                </StackLayout>
+            </Frame>
+
+            <Button Text="Sérülések ellenőrzése"
+                    Command="{Binding AnalyzeProblemCommand}"
+                    IsEnabled="{Binding IsCheckDamagesEnabled}"
+                    BackgroundColor="#F44336"
+                    TextColor="White"
+                    FontSize="18"
+                    FontAttributes="Bold"
+                    CornerRadius="10"
+                    HeightRequest="55">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button"
+                                 Binding="{Binding IsCheckDamagesEnabled}"      
+                                 Value="False">
+                        <Setter Property="BackgroundColor" Value="#CCCCCC" />
+                        <Setter Property="TextColor" Value="#666666" />
+                    </DataTrigger>
+                    
+                    <DataTrigger TargetType="Button"
+                                 Binding="{Binding IsCheckDamagesEnabled}"
+                                 Value="True">
+                        <Setter Property="BackgroundColor" Value="#F44336" />
+                        <Setter Property="TextColor" Value="White" />
+                    </DataTrigger>
+                    
+                    <DataTrigger TargetType="Button"
+                                 Binding="{Binding IsCheckingDamages}"
+                                 Value="True">
+                        <Setter Property="BackgroundColor" Value="#CCCCCC" />
+                        <Setter Property="Text" Value="Elemzés folyamatban..." />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+            
+            <!-- problem Analysis part -->
+            <Frame BorderColor="#F44336"
+                   CornerRadius="10"
+                   Padding="15"
+                   HasShadow="True"
+                   BackgroundColor="White"
+                   IsVisible="{Binding DamageResultText, Converter={StaticResource StringToBoolConverter}}">
+                <StackLayout Spacing="8">
+                    <Label Text="Sérülés elemzés"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="#F44336"
+                           HorizontalOptions="Start" />
+                    <BoxView HeightRequest="2"
+                             BackgroundColor="#FFCDD2"
+                             HorizontalOptions="FillAndExpand" />
+                    <Label Text="{Binding DamageResultText}"
+                           FontSize="16"
+                           LineBreakMode="WordWrap"
+                           TextColor="#333333" />
+                </StackLayout>
+            </Frame>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentView>
